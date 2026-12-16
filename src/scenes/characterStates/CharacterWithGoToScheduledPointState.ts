@@ -2,6 +2,8 @@ import { CharacterState } from "./CharacterState";
 import { sceneEventConstants } from "../sceneEvents";
 import { GameSceneTopPossibilities } from "../GameSceneTopInterface";
 import { PathPoint } from "~/levelComponents/PathPlanner";
+import { FollowAngerState } from "./FollowAngerState";
+import { Character } from "../Character";
 export class CharacterWithGoToScheduledPointState extends CharacterState {
   autoFollowPathPoints: PathPoint[] = [];
   currentPointIndex = -1;
@@ -9,20 +11,25 @@ export class CharacterWithGoToScheduledPointState extends CharacterState {
   fetchFollowPathEvent!: Phaser.Time.TimerEvent;
   pathGraphicsDebugInfo: Phaser.GameObjects.Graphics | null = null;
 
-  followingCharacter: number = -1;
-  followingWithAngerTimer: {
-    elapsed: number; // 5 seconds to get angry
-    coolingDown: boolean;
-  } | null = null;
+  followAngerState: FollowAngerState;
 
   schedulePoints: {
     originalScheduleForWalking: PathPoint[];
     currentIndex: number;
   } = {
-    originalScheduleForWalking: [],
-    currentIndex: -1,
-  };
+      originalScheduleForWalking: [],
+      currentIndex: -1,
+    };
   nextPoint!: PathPoint;
+
+  constructor(character: Character) {
+    super(character);
+    this.followAngerState = new FollowAngerState(character);
+  }
+
+  get followingCharacter() {
+    return this.followAngerState.followingCharacter;
+  }
 
   start() {
     this.character.sprite.on(
@@ -60,16 +67,7 @@ export class CharacterWithGoToScheduledPointState extends CharacterState {
   }
 
   setEnemyFollowId(id: number = -1) {
-    this.followingCharacter = id;
-
-    if (id !== -1) {
-      this.followingWithAngerTimer = {
-        elapsed: 0,
-        coolingDown: false,
-      };
-    } else {
-      this.followingWithAngerTimer = null;
-    }
+    this.followAngerState.setTarget(id);
   }
 
   updatePathDebugInfo() {
@@ -131,7 +129,7 @@ export class CharacterWithGoToScheduledPointState extends CharacterState {
         }
         this.nextPoint =
           this.schedulePoints.originalScheduleForWalking[
-            this.schedulePoints.currentIndex
+          this.schedulePoints.currentIndex
           ];
       }
     } else {
@@ -176,48 +174,7 @@ export class CharacterWithGoToScheduledPointState extends CharacterState {
       this.pickNextPoint();
     }
 
-    if (this.followingWithAngerTimer) {
-      if (this.followingWithAngerTimer.coolingDown) {
-        this.followingWithAngerTimer.elapsed -= delta;
-        this.character.running = true;
-
-        if (this.followingWithAngerTimer.elapsed < 0) {
-          this.followingWithAngerTimer.coolingDown = false;
-          this.followingWithAngerTimer.elapsed = 0;
-        }
-      } else {
-        this.followingWithAngerTimer.elapsed += delta;
-        this.character.running = false;
-
-        // after 5 seconds just run for several seconds - freak out
-        if (this.followingWithAngerTimer.elapsed > 5000) {
-          this.followingWithAngerTimer.coolingDown = true;
-          this.character.bark("That's it, BITCH!");
-
-          this.character.scene.sounds.maniacLaugh.play({ loop: false });
-        }
-      }
-
-      // TODO - this is shit. Move to some state or smth
-      if (
-        this.followingCharacter !== -1 &&
-        this.character.controller?.scene.pawnHandler.characters[
-          this.followingCharacter
-        ]
-      ) {
-        if (
-          this.character.controller?.scene.pawnHandler.characters[
-            this.followingCharacter
-          ].isDead
-        ) {
-          this.setEnemyFollowId(-1);
-          this.character.bark("Wuss!");
-          this.character.scene.sounds.maniacLaugh.play({ loop: false });
-        }
-      }
-    } else {
-      this.character.running = false;
-    }
+    this.followAngerState.update(delta);
 
     this.character.controller?.update(delta);
     this.character.updatePositionAndDirectionBasedOnSpeed(delta);
