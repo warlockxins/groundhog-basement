@@ -4,14 +4,16 @@ import { GameSceneTopPossibilities } from "../GameSceneTopInterface";
 import { PathPoint } from "~/levelComponents/PathPlanner";
 import { FollowAngerState } from "./FollowAngerState";
 import { Character } from "../Character";
+import { PathDebugRenderer } from "./PathDebugRenderer";
+
 export class CharacterWithGoToScheduledPointState extends CharacterState {
   autoFollowPathPoints: PathPoint[] = [];
   currentPointIndex = -1;
 
   fetchFollowPathEvent!: Phaser.Time.TimerEvent;
-  pathGraphicsDebugInfo: Phaser.GameObjects.Graphics | null = null;
 
   followAngerState: FollowAngerState;
+  pathDebugRenderer: PathDebugRenderer;
 
   schedulePoints: {
     originalScheduleForWalking: PathPoint[];
@@ -25,6 +27,7 @@ export class CharacterWithGoToScheduledPointState extends CharacterState {
   constructor(character: Character) {
     super(character);
     this.followAngerState = new FollowAngerState(character);
+    this.pathDebugRenderer = new PathDebugRenderer(character.sprite.scene);
   }
 
   get followingCharacter() {
@@ -32,6 +35,8 @@ export class CharacterWithGoToScheduledPointState extends CharacterState {
   }
 
   start() {
+    this.pathDebugRenderer.init();
+
     this.character.sprite.on(
       sceneEventConstants.arrivedAtObjectPoint,
       this.pickNextPoint,
@@ -59,47 +64,12 @@ export class CharacterWithGoToScheduledPointState extends CharacterState {
     });
     this.character.sprite.scene.time.addEvent(this.fetchFollowPathEvent);
 
-    if (this.character.sprite.scene.matter.world.drawDebug) {
-      this.pathGraphicsDebugInfo = this.character.sprite.scene.add.graphics({
-        lineStyle: { color: 0x00ff00 },
-      });
-    }
   }
 
   setEnemyFollowId(id: number = -1) {
     this.followAngerState.setTarget(id);
   }
 
-  updatePathDebugInfo() {
-    if (!this.character.sprite.scene.matter.world.drawDebug) {
-      return;
-    }
-
-    if (!this.pathGraphicsDebugInfo) {
-      return;
-    }
-
-    const toDrawPAth = this.autoFollowPathPoints;
-    let maxDepth = 0;
-
-    this.pathGraphicsDebugInfo.clear();
-    if (toDrawPAth) {
-      let lastPoint: PathPoint | null = null;
-
-      for (const p of toDrawPAth) {
-        if (lastPoint) {
-          const l = new Phaser.Geom.Line(lastPoint.x, lastPoint.y, p.x, p.y);
-          this.pathGraphicsDebugInfo.strokeLineShape(l);
-        }
-
-        lastPoint = p;
-
-        maxDepth = Math.max(maxDepth, p.y);
-      }
-    }
-
-    this.pathGraphicsDebugInfo.setDepth(maxDepth * 10);
-  }
 
   destroy() {
     this.character.sprite.off(
@@ -109,9 +79,7 @@ export class CharacterWithGoToScheduledPointState extends CharacterState {
 
     this.character.sprite.scene.time.removeEvent(this.fetchFollowPathEvent);
 
-    if (this.pathGraphicsDebugInfo) {
-      this.pathGraphicsDebugInfo.destroy();
-    }
+    this.pathDebugRenderer.destroy();
   }
 
   pickNextPoint() {
@@ -150,7 +118,6 @@ export class CharacterWithGoToScheduledPointState extends CharacterState {
       this.schedulePoints.currentIndex = -1;
       this.nextPoint = this.schedulePoints.originalScheduleForWalking[0];
     }
-    this.updatePathDebugInfo();
 
     this.setAutoFollowPathPoints(ids);
   }
@@ -166,7 +133,7 @@ export class CharacterWithGoToScheduledPointState extends CharacterState {
     }
     this.currentPointIndex = -1;
 
-    this.updatePathDebugInfo();
+    this.pathDebugRenderer.update(this.autoFollowPathPoints);
   }
 
   update(delta: number) {
