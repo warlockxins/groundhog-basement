@@ -1,28 +1,29 @@
-import { CharacterState } from "./CharacterState";
+import { CharacterState } from "../CharacterState";
 import { Animations } from "phaser";
-import { GameSceneTop } from "../GameSceneTop";
-import { PLAYER } from "../../constants/labels";
+import { GameSceneTop } from "../../GameSceneTop";
+import { PLAYER } from "../../../constants/labels";
+import { ButcherDebug } from "./ButcherDebug";
+import { characterEvents } from "../../sceneEvents";
 
 export class ButcherAttackState extends CharacterState {
-  pathGraphicsDebugInfo: Phaser.GameObjects.Graphics | null = null;
   attackVelocity: Phaser.Math.Vector2 = new Phaser.Math.Vector2();
 
   collisionDone = false;
-  drawDebug: boolean = false;
+  readonly butcherDebug: ButcherDebug;
+  readonly scene: GameSceneTop;
+
+  constructor(character: CharacterState["character"]) {
+    super(character);
+    this.scene = character.sprite.scene as GameSceneTop;
+    this.butcherDebug = new ButcherDebug(character);
+  }
 
   start() {
     // console.log("look at me, I am attacking");
     this.collisionDone = false;
+    this.butcherDebug.init();
 
-    // this.drawDebug = this.character.sprite.scene.matter.world.drawDebug;
-
-    if (this.drawDebug) {
-      this.pathGraphicsDebugInfo = this.character.sprite.scene.add.graphics({
-        lineStyle: { color: 0x00ff00 },
-      });
-    }
-
-    (this.character.sprite.scene as GameSceneTop).sounds.knifeSlice.play();
+    this.scene.sounds.knifeSlice.play();
     this.attackVelocity = this.getVectorToPlayer();
     // preserve speed and set frame direction based on speed
     this.character.lastDirection = this.attackVelocity;
@@ -34,8 +35,7 @@ export class ButcherAttackState extends CharacterState {
       // console.log('time to walk again');
       this.character.setAutoPathFollowSchedule([]);
 
-      this.pathGraphicsDebugInfo?.destroy();
-      this.pathGraphicsDebugInfo = null;
+      this.butcherDebug.destroy();
     });
   }
 
@@ -55,7 +55,7 @@ export class ButcherAttackState extends CharacterState {
     const rX = x + hitBoxOffset.x - diameter;
     const rY = y + hitBoxOffset.y - diameter;
 
-    const bodies = this.character.sprite.scene.matter
+    const bodies = this.scene.matter
       .intersectRect(rX, rY, diameter * 2, diameter * 2)
       .filter((b) => {
         // @ts-ignore
@@ -66,29 +66,21 @@ export class ButcherAttackState extends CharacterState {
       const playerBody = bodies[0];
 
       // @ts-ignore
-      playerBody.gameObject.emit("damage", 100);
+      playerBody.gameObject.emit(characterEvents.damage, 100);
       this.character.followPathState.setEnemyFollowId(-1);
 
       this.character.bark("BITCH!");
     }
 
-    if (this.drawDebug) {
-      this.pathGraphicsDebugInfo?.strokeRect(
-        rX,
-        rY,
-        diameter * 2,
-        diameter * 2,
-      );
-      this.pathGraphicsDebugInfo?.setDepth(rY + 100);
-    }
+    this.butcherDebug.drawHitBox(rX, rY, diameter);
   }
 
   getVectorToPlayer(): Phaser.Math.Vector2 {
     const { x, y } = this.character.sprite;
 
     const { x: playerX, y: playerY } =
-      this.character.scene.pawnHandler.characters[
-        this.character.scene.levelLogic.getPlayerIndex()
+      this.scene.pawnHandler.characters[
+        this.scene.levelLogic.getPlayerIndex()
       ].sprite;
 
     const direction = new Phaser.Math.Vector2({
@@ -100,8 +92,7 @@ export class ButcherAttackState extends CharacterState {
   }
 
   destroy() {
-    this.pathGraphicsDebugInfo?.destroy();
-    this.pathGraphicsDebugInfo = null;
+    this.butcherDebug.destroy();
   }
 
   update() {

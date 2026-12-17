@@ -1,22 +1,34 @@
 import { Character } from "../Character";
-
-const phases = {
-    calm: 0,
-    rage: 1,
-} as const;
-type FollowPhase = typeof phases[keyof typeof phases];
+import { CalmFollowState } from "./followAngerStates/CalmFollowState";
+import { RageFollowState } from "./followAngerStates/RageFollowState";
+import type { IFollowAngerPhase } from "./followAngerStates/FollowAngerPhase";
 
 export class FollowAngerState {
     followingCharacter = -1;
-    private elapsed = 0;
-    private phase: FollowPhase = phases.calm;
+    elapsed = 0;
 
-    constructor(private readonly character: Character) { }
+    readonly character: Character;
+    readonly calmState: CalmFollowState;
+    readonly rageState: RageFollowState;
+    private currentState: IFollowAngerPhase;
+
+    constructor(character: Character) {
+        this.character = character;
+        this.calmState = new CalmFollowState(this);
+        this.rageState = new RageFollowState(this);
+        this.currentState = this.calmState;
+        this.currentState.onStart();
+    }
+
+    setPhase(nextState: IFollowAngerPhase) {
+        this.currentState = nextState;
+        this.currentState.onStart();
+    }
 
     setTarget(id: number = -1) {
         this.followingCharacter = id;
         this.elapsed = 0;
-        this.phase = phases.calm;
+        this.setPhase(this.calmState);
     }
 
     update(delta: number) {
@@ -25,24 +37,7 @@ export class FollowAngerState {
             return;
         }
 
-        if (this.phase === phases.rage) {
-            this.elapsed -= delta;
-            this.character.running = true;
-
-            if (this.elapsed < 0) {
-                this.phase = phases.calm;
-                this.elapsed = 0;
-            }
-        } else {
-            this.elapsed += delta;
-            this.character.running = false;
-
-            if (this.elapsed > 5000) {
-                this.phase = phases.rage;
-                this.character.bark("That's it, BITCH!");
-                this.character.scene.sounds.maniacLaugh.play({ loop: false });
-            }
-        }
+        this.currentState.update(delta);
 
         const target = this.character.scene.pawnHandler.characters[
             this.followingCharacter

@@ -1,0 +1,21 @@
+import type { FollowAngerState } from "../FollowAngerState";
+import type { IFollowAngerPhase } from "./FollowAngerPhase";
+
+export class RageFollowState implements IFollowAngerPhase {
+    constructor(private readonly state: FollowAngerState) { }
+
+    onStart() {
+        this.state.character.running = true;
+        this.state.character.bark("That's it, BITCH!");
+        this.state.character.scene.sounds.maniacLaugh.play({ loop: false });
+    }
+
+    update(delta: number) {
+        this.state.elapsed -= delta;
+
+        if (this.state.elapsed < 0) {
+            this.state.elapsed = 0;
+            this.state.setPhase(this.state.calmState);
+        }
+    }
+}

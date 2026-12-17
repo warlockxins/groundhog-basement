@@ -1,3 +1,7 @@
+export const characterEvents = {
+    damage: 'damage',
+};
+
 export const sceneEventConstants = {
     stopGameplayScene: 'stopGameplayScene',
     // requestCharacterFollowPath: 'requestCharacterFollowPath',

@@ -1,12 +1,13 @@
 import { Controlls } from "./BaseControlls";
 import { CharacterState } from "./characterStates/CharacterState";
-import { ButcherAttackState } from "./characterStates/ButcherAttackState";
+import { ButcherAttackState } from "./characterStates/ButcherAttackState/ButcherAttackState";
 import { CharacterWithGoToScheduledPointState } from "./characterStates/CharacterWithGoToScheduledPointState";
 import { GameDialogue } from "./GameDialogue";
 import { GameSceneTopPossibilities } from "./GameSceneTopInterface";
 import { PathPoint } from "~/levelComponents/PathPlanner";
 import { ActionIndicator } from "./ActionIndicator";
 import { CharacterTextBubble } from "./CharacterTextBubble";
+import { characterEvents } from "./sceneEvents";
 
 class CharacterWithControllerState extends CharacterState {
   update(delta: number) {
@@ -92,7 +93,7 @@ export class Character {
     this.defaultAnimation = "idle";
     this.moveAnim = "walk";
 
-    this.sprite.on("damage", this.onDamage, this);
+    this.sprite.on(characterEvents.damage, this.onDamage, this);
 
 
   }
