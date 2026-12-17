@@ -3,6 +3,7 @@ import { sceneEventConstants } from "./sceneEvents";
 import { Controlls } from "./BaseControlls";
 import { GameSceneTopPossibilities } from "./GameSceneTopInterface";
 import { PLAYER } from "../constants/labels";
+import { wordings } from "../constants/wordings";
 
 export class ButcherControlls extends Controlls {
   chasePoint: { x: number; y: number } | null = null;
@@ -31,7 +32,7 @@ export class ButcherControlls extends Controlls {
 
         if (bodies.length > 0) {
           // from this point enemy will forever chase player, no need to constantly check
-          this.character.bark("I see you");
+          this.character.bark(wordings.butcher.controls.spotted);
           this.character.sprite.scene.time.removeEvent(
             this.circleSearchCharacterEvent,
           );

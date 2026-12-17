@@ -25,7 +25,7 @@ export type GameDialogue = {
   removeTrigger?: boolean;
   newDialogue?: GameDialogue[];
 
-  changeTileGameObjectToId?: number;
+  changeTileGameObjectToId?: string;
   tween?: Record<string, unknown> & {
     ids: string[];
   };

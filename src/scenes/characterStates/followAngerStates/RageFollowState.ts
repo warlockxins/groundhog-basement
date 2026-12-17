@@ -1,12 +1,13 @@
 import type { FollowAngerState } from "../FollowAngerState";
 import type { IFollowAngerPhase } from "./FollowAngerPhase";
+import { wordings } from "../../../constants/wordings";
 
 export class RageFollowState implements IFollowAngerPhase {
     constructor(private readonly state: FollowAngerState) { }
 
     onStart() {
         this.state.character.running = true;
-        this.state.character.bark("That's it, BITCH!");
+        this.state.character.bark(wordings.butcher.anger.rage);
         this.state.character.scene.sounds.maniacLaugh.play({ loop: false });
     }
 

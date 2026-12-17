@@ -1,5 +1,6 @@
 import { Character } from "../Character";
 import { GameSceneTopPossibilities } from "../GameSceneTopInterface";
+import { wordings } from "../../constants/wordings";
 
 export class LightSanityChecker {
   character: Character;
@@ -44,7 +45,7 @@ export class LightSanityChecker {
       this.sanityScore -= 1;
 
       if (this.sanityScore < 5 && this.sanityScore > 2) {
-        this.character.bark("So dark!\nWhere's the light?!");
+        this.character.bark(wordings.sebastian.light);
       }
       if (this.sanityScore < 0) {
         this.character.onMadeInsane();

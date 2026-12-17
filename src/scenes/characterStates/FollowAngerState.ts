@@ -2,6 +2,7 @@ import { Character } from "../Character";
 import { CalmFollowState } from "./followAngerStates/CalmFollowState";
 import { RageFollowState } from "./followAngerStates/RageFollowState";
 import type { IFollowAngerPhase } from "./followAngerStates/FollowAngerPhase";
+import { wordings } from "../../constants/wordings";
 
 export class FollowAngerState {
     followingCharacter = -1;
@@ -44,7 +45,7 @@ export class FollowAngerState {
         ];
         if (target?.isDead) {
             this.setTarget();
-            this.character.bark("Wuss!");
+            this.character.bark(wordings.butcher.anger.targetDefeated);
             this.character.scene.sounds.maniacLaugh.play({ loop: false });
         }
     }

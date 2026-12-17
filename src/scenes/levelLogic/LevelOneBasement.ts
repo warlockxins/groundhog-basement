@@ -1,6 +1,7 @@
 import { GameDialogue } from "../GameDialogue";
 import { GameSceneTopPossibilities } from "../GameSceneTopInterface";
 import { Level } from "./Level";
+import { wordings } from "../../constants/wordings";
 
 type DialogMap = {
   [key: string]: () => {
@@ -29,12 +30,12 @@ export class LevelOne extends Level {
         character: {
           getCharacterIndex: this.getPlayerIndex.bind(this),
           actions: [
-            { bark: "About this nightmare" },
+            { bark: wordings.levels.levelOneBasement.aboutNightmare },
             {
               actionByApproval: {
                 noteRead: {
-                  title: "Remember",
-                  text: "Stay in the light. Preserve your sanity. \n\nEscape!",
+                  title: wordings.levels.levelOneBasement.notes.tutorial.title,
+                  text: wordings.levels.levelOneBasement.notes.tutorial.text,
                 },
               },
             },
@@ -52,7 +53,7 @@ export class LevelOne extends Level {
         character: {
           getCharacterIndex: this.getPlayerIndex.bind(this),
           actions: [
-            { bark: "Keep the light on" },
+            { bark: wordings.levels.levelOneBasement.keepLightOn },
             {
               actionByApproval: {
                 toggleLight: ["27"],
@@ -72,7 +73,7 @@ export class LevelOne extends Level {
         character: {
           getCharacterIndex: this.getPlayerIndex.bind(this),
           actions: [
-            { bark: "Toggle the Light" },
+            { bark: wordings.levels.levelOneBasement.toggleLight },
             {
               actionByApproval: {
                 toggleLight: ["41"],
@@ -171,7 +172,7 @@ export class LevelOne extends Level {
           sound: "tryDoor",
           character: {
             getCharacterIndex: this.getPlayerIndex.bind(this),
-            actions: [{ bark: "It's locked" }],
+            actions: [{ bark: wordings.levels.levelOneBasement.doorLocked }],
           },
         },
       };
@@ -186,7 +187,7 @@ export class LevelOne extends Level {
         removeTrigger: true,
         character: {
           getCharacterIndex: this.getPlayerIndex.bind(this),
-          actions: [{ bark: "Is that\nBlood?" }],
+          actions: [{ bark: wordings.levels.levelOneBasement.isThatBlood }],
         },
       };
 
@@ -200,7 +201,7 @@ export class LevelOne extends Level {
         removeTrigger: true,
         character: {
           getCharacterIndex: this.getPlayerIndex.bind(this),
-          actions: [{ bark: "Bodies everywhere!" }],
+          actions: [{ bark: wordings.levels.levelOneBasement.bodiesEverywhere }],
         },
       };
 
@@ -230,7 +231,7 @@ export class LevelOne extends Level {
         ],
         character: {
           getCharacterIndex: this.getPlayerIndex.bind(this),
-          actions: [{ bark: "Now to that door!" }],
+          actions: [{ bark: wordings.levels.levelOneBasement.nowToDoor }],
         },
       };
       return {
@@ -245,7 +246,7 @@ export class LevelOne extends Level {
         removeTrigger: true,
         character: {
           getCharacterIndex: this.getPlayerIndex.bind(this),
-          actions: [{ bark: "But ...\n where?!" }],
+          actions: [{ bark: wordings.levels.levelOneBasement.butWhere }],
         },
       };
 
@@ -260,12 +261,12 @@ export class LevelOne extends Level {
         character: {
           getCharacterIndex: this.getPlayerIndex.bind(this),
           actions: [
-            { bark: "The book:\nHow to escape" },
+            { bark: wordings.levels.levelOneBasement.bookHowToEscape },
             {
               actionByApproval: {
                 noteRead: {
-                  title: "The Book",
-                  text: "One book points...\nthe other reveals.\nSomething dark stands in the way.",
+                  title: wordings.levels.levelOneBasement.notes.firstBook.title,
+                  text: wordings.levels.levelOneBasement.notes.firstBook.text,
                 },
                 rulePost: () => {
                   this.blackboard.readBook = true;
@@ -287,12 +288,12 @@ export class LevelOne extends Level {
         character: {
           getCharacterIndex: this.getPlayerIndex.bind(this),
           actions: [
-            { bark: "The book:\nLook within" },
+            { bark: wordings.levels.levelOneBasement.bookLookWithin },
             {
               actionByApproval: {
                 noteRead: {
-                  title: "The Book",
-                  text: "Inspect yourself - the way out is within.\nThough you lie there upon the table.",
+                  title: wordings.levels.levelOneBasement.notes.secondBook.title,
+                  text: wordings.levels.levelOneBasement.notes.secondBook.text,
                 },
                 toggleLight: ["71"],
                 rulePost: () => {
@@ -317,8 +318,8 @@ export class LevelOne extends Level {
             {
               actionByApproval: {
                 noteRead: {
-                  title: "The Within",
-                  text: "Faces are blurred here.\nI reach between the ribs and touch my own shadow.\nThe memory returns. The mental block is gone.",
+                  title: wordings.levels.levelOneBasement.notes.within.title,
+                  text: wordings.levels.levelOneBasement.notes.within.text,
                 },
                 moveTo: [
                   {
@@ -347,7 +348,7 @@ export class LevelOne extends Level {
         removeTrigger: true,
         character: {
           getCharacterIndex: this.getPlayerIndex.bind(this),
-          actions: [{ bark: "Now what" }],
+          actions: [{ bark: wordings.levels.levelOneBasement.nowWhat }],
         },
       };
 

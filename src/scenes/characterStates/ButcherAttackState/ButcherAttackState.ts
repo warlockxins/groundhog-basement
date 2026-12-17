@@ -4,6 +4,7 @@ import { GameSceneTop } from "../../GameSceneTop";
 import { PLAYER } from "../../../constants/labels";
 import { ButcherDebug } from "./ButcherDebug";
 import { characterEvents } from "../../sceneEvents";
+import { wordings } from "../../../constants/wordings";
 
 export class ButcherAttackState extends CharacterState {
   attackVelocity: Phaser.Math.Vector2 = new Phaser.Math.Vector2();
@@ -29,7 +30,7 @@ export class ButcherAttackState extends CharacterState {
     this.character.lastDirection = this.attackVelocity;
     this.character.updateAnimationDirectionFromSpeed();
 
-    this.character.bark("kill");
+    this.character.bark(wordings.butcher.attack.kill);
     this.character.playAnimationFrameOnLastDirection("slice", 0);
     this.character.sprite.once(Animations.Events.ANIMATION_COMPLETE, () => {
       // console.log('time to walk again');
@@ -69,7 +70,7 @@ export class ButcherAttackState extends CharacterState {
       playerBody.gameObject.emit(characterEvents.damage, 100);
       this.character.followPathState.setEnemyFollowId(-1);
 
-      this.character.bark("BITCH!");
+      this.character.bark(wordings.butcher.attack.hit);
     }
 
     this.butcherDebug.drawHitBox(rX, rY, diameter);
