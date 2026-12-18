@@ -2,6 +2,8 @@ export const characterEvents = {
     damage: 'damage',
 };
 
+export type CharacterDeathCause = "insane" | "damage";
+
 export const sceneEventConstants = {
     stopGameplayScene: 'stopGameplayScene',
     // requestCharacterFollowPath: 'requestCharacterFollowPath',

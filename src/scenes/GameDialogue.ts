@@ -1,3 +1,5 @@
+import type { SoundKey } from "../constants/sounds";
+
 export type CharacterBark = {
   bark: string;
 };
@@ -33,7 +35,7 @@ export type GameDialogue = {
   schedule?: {
     ids: string[];
   };
-  sound?: string;
+  sound?: SoundKey;
   moveTo?: {
     tileId: string;
     x: number;

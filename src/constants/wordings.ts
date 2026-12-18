@@ -15,6 +15,15 @@ export const wordings = {
     sebastian: {
         light: "So dark!\nWhere's the light?!",
     },
+    hud: {
+        pauseMenu: "PAUSE MENU",
+        sanity: "Sanity",
+        note: "Note",
+        gameOver: {
+            insane: "You went\nMad",
+            damage: "You are\nDead",
+        },
+    },
     levels: {
         levelOneBasement: {
             aboutNightmare: "About this nightmare",

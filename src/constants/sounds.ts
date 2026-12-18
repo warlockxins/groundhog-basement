@@ -10,6 +10,8 @@ export const soundSource = {
     hurt: "Hurt1.m4a",
     cry: "Cry1.m4a",
     movingItem: "MovingItem.m4a"
-}
+} as const;
 
-export const soundFiles = Object.entries(soundSource).map(item => item[1]);
+export type SoundKey = keyof typeof soundSource;
+
+export const soundFiles = Object.values(soundSource);

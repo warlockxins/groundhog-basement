@@ -8,6 +8,7 @@ import { CST } from "../constants/CST";
 import { Character } from "./Character";
 import { GameDialogue } from "./GameDialogue";
 import { sceneEventConstants } from "./sceneEvents";
+import type { CharacterDeathCause } from "./sceneEvents";
 import { ButcherControlls } from "./ButcherControlls";
 import { SebastianPlayerControlls } from "./playableCharacterControls/SebastianPlayerControlls";
 import { PathPoint } from "../levelComponents/PathPlanner";
@@ -279,7 +280,7 @@ export class GameSceneTop
     return this.navMesh.getPath(pointTo, from) || [];
   }
 
-  onCharacterDeath(character: Character, cause: "insane" | "damage") {
+  onCharacterDeath(character: Character, cause: CharacterDeathCause) {
     this.cameras.main.zoomTo(1.5, 2000);
     if (cause === "damage") {
       // console.log("KILLL CHARACTER", character.imageFramePrefix);
@@ -343,8 +344,8 @@ export class GameSceneTop
     }
 
     if (sound) {
-      this.sounds[sound]?.setVolume(0.3);
-      this.sounds[sound]?.play();
+      this.sounds[sound].setVolume(0.3);
+      this.sounds[sound].play();
     }
 
     if (receiver && d.actor) {

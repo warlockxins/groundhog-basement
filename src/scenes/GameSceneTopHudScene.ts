@@ -1,5 +1,7 @@
 import { CST } from "../constants/CST";
 import { sceneEventConstants } from "./sceneEvents";
+import type { CharacterDeathCause } from "./sceneEvents";
+import { wordings } from "../constants/wordings";
 
 const SANITY_BOX_X = 100;
 
@@ -94,7 +96,7 @@ export class GameSceneTopHudScene extends Phaser.Scene {
     pauseGraphics.fillStyle(0x111111, 0.8);
     pauseGraphics.fillRect(0, 0, +width, +height);
 
-    const pauseLabel = this.add.text(+width / 2, 150, "PAUSE MENU", {
+    const pauseLabel = this.add.text(+width / 2, 150, wordings.hud.pauseMenu, {
       fontFamily: "Arial Black",
       fontSize: 34,
     });
@@ -246,14 +248,14 @@ export class GameSceneTopHudScene extends Phaser.Scene {
     const backgroundWidth = +width / 2 - 50;
     noteGraphics.fillRect(0, 50, backgroundWidth, +height - 100);
 
-    this.noteLabel = this.add.text(backgroundWidth / 2, 110, "Note", {
+    this.noteLabel = this.add.text(backgroundWidth / 2, 110, wordings.hud.note, {
       fontFamily: "Arial Black",
       fontSize: 34,
       align: "center",
     });
     this.noteLabel.setOrigin(0.5, 1);
 
-    this.noteText = this.add.text(30, 155, "Note", {
+    this.noteText = this.add.text(30, 155, wordings.hud.note, {
       fontFamily: "Arial Black",
       fontSize: 22,
       align: "left",
@@ -304,7 +306,7 @@ export class GameSceneTopHudScene extends Phaser.Scene {
   makeGameHudContainer() {
     const pauseButton = this.makePauseButton();
 
-    this.text = this.add.text(SANITY_BOX_X, 10, "Sanity", {
+    this.text = this.add.text(SANITY_BOX_X, 10, wordings.hud.sanity, {
       fontFamily: "Arial",
       fontSize: 18,
     });
@@ -345,11 +347,13 @@ export class GameSceneTopHudScene extends Phaser.Scene {
     this.activeContainer = undefined;
   }
 
-  onGameOver(cause: "insane" | "damage") {
+  onGameOver(cause: CharacterDeathCause) {
     this.gameOverHudContainer.setVisible(true);
     this.gameHudContainer.setVisible(false);
     this.deadLabel.text =
-      cause === "insane" ? "You went\nMad" : "You are\nDead";
+      cause === "insane"
+        ? wordings.hud.gameOver.insane
+        : wordings.hud.gameOver.damage;
 
     this.activeContainer = {
       container: this.gameOverHudContainer,
